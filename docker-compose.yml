@@ -1,0 +1,75 @@
+services:
+  # -------------------------------------------------------------------------
+  # Chế độ mặc định (dùng SQLite siêu nhẹ): `docker compose up --build`
+  # -------------------------------------------------------------------------
+  etl:
+    build: .
+    container_name: vn_weather_etl
+    command: ["python", "-m", "xu_ly_du_lieu.etl", "--past-days", "14", "--forecast-days", "3"]
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///du_lieu/vn_weather_aqi.db}
+      - TIMEZONE=Asia/Ho_Chi_Minh
+    volumes:
+      - ./du_lieu:/app/du_lieu
+    restart: "no"
+
+  dashboard:
+    build: .
+    container_name: vn_weather_dashboard
+    depends_on:
+      etl:
+        condition: service_completed_successfully
+    ports:
+      - "8501:8501"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///du_lieu/vn_weather_aqi.db}
+      - TIMEZONE=Asia/Ho_Chi_Minh
+    volumes:
+      - ./du_lieu:/app/du_lieu
+    restart: unless-stopped
+
+  # -------------------------------------------------------------------------
+  # Chế độ nâng cao (PostgreSQL + Apache Airflow tự động chạy hàng giờ):
+  # Chạy lệnh: `docker compose --profile airflow up --build`
+  # -------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: vn_weather_postgres
+    profiles: ["airflow"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-weather_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-weather_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-vn_weather_aqi}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-weather_user} -d ${POSTGRES_DB:-vn_weather_aqi}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  airflow:
+    image: apache/airflow:2.10.2-python3.12
+    container_name: vn_weather_airflow
+    profiles: ["airflow"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: "vn-weather-aqi-dev-secret"
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-weather_user}:${POSTGRES_PASSWORD:-weather_pass}@postgres:5432/${POSTGRES_DB:-vn_weather_aqi}
+      PYTHONPATH: /opt/airflow/project
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./lap_lich_airflow/dags:/opt/airflow/dags
+      - .:/opt/airflow/project
+    command: >
+      bash -c "pip install --no-cache-dir SQLAlchemy pandas requests python-dotenv psycopg2-binary && airflow standalone"
+
+volumes:
+  postgres_data:

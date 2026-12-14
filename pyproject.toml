@@ -1,0 +1,29 @@
+[project]
+name = "vn-weather-aqi-pipeline"
+version = "1.0.0"
+description = "End-to-end Data Engineering pipeline & Streamlit dashboard for Vietnam Weather and Air Quality (AQI) using Open-Meteo API."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.32.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "SQLAlchemy>=2.0.30",
+    "python-dotenv>=1.0.1",
+    "streamlit>=1.50.0",
+    "plotly>=5.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "jupyter>=1.1.0",
+    "ipykernel>=6.29.0",
+]
+postgres = [
+    "psycopg2-binary>=2.9.9",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["kiem_thu"]

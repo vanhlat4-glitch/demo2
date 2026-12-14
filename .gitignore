@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Môi trường & Dữ liệu cục bộ
+.env
+du_lieu/*.db
+du_lieu/*.db-*
+du_lieu/*.sqlite
+du_lieu/*.sqlite3
+du_lieu/*.csv
+logs/
+
+# Airflow cục bộ
+lap_lich_airflow/logs/
+lap_lich_airflow/airflow.db
+lap_lich_airflow/airflow.cfg
+lap_lich_airflow/webserver_config.py
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

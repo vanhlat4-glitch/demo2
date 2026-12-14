@@ -1,0 +1,18 @@
+# Core ETL & Data Processing
+requests>=2.32.0
+pandas>=2.2.0
+numpy>=1.26.0
+SQLAlchemy>=2.0.30
+pyodbc>=5.1.0
+python-dotenv>=1.0.1
+
+# Dashboard & Visualization
+streamlit>=1.50.0
+plotly>=5.24.0
+
+# Notebook & Exploratory Analysis
+jupyter>=1.1.0
+ipykernel>=6.29.0
+
+# Testing
+pytest>=8.3.0
